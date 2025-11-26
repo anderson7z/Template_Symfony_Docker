@@ -1,0 +1,42 @@
+# Docker ignore file
+# Arquivos que não devem ser enviados para o contexto de build do Docker
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+docs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Application
+app/var/
+app/vendor/
+app/node_modules/
+
+# Backups
+backups/
+
+# Logs
+*.log
+
+# Scripts (não necessários no build)
+scripts/
+setup.sh
+Makefile

@@ -1,0 +1,35 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Symfony
+/app/var/
+/app/vendor/
+/app/public/bundles/
+/app/.phpunit.result.cache
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+*.log
+
+# Node (if using Webpack Encore)
+/app/node_modules/
+/app/npm-debug.log
+/app/yarn-error.log
+
+# Build
+/app/public/build/
