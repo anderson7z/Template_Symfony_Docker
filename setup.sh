@@ -65,6 +65,22 @@ fi
 
 print_success "Docker e Docker Compose encontrados!"
 
+# Verificar se Docker está rodando
+if ! docker ps >/dev/null 2>&1; then
+    print_error "Docker não está rodando! Por favor, inicie o Docker Desktop."
+    exit 1
+fi
+
+print_success "Docker está rodando!"
+
+# Verificar se está no WSL e corrigir line endings
+if grep -qi microsoft /proc/version 2>/dev/null; then
+    print_warning "WSL detectado! Corrigindo line endings..."
+    sed -i 's/\r$//' .env 2>/dev/null || true
+    sed -i 's/\r$//' setup.sh 2>/dev/null || true
+    print_success "Line endings corrigidos!"
+fi
+
 # Criar diretório da aplicação se não existir
 if [ ! -d "app" ]; then
     print_info "Criando diretório da aplicação..."
@@ -122,12 +138,8 @@ if [ ! -f "app/composer.json" ]; then
     
     print_info "Instalando Symfony ${SYMFONY_VERSION} (${PROJECT_TYPE})..."
     
-    # Criar projeto Symfony temporariamente fora do diretório app
-    docker run --rm -v $(pwd):/app composer create-project symfony/skeleton:"${SYMFONY_VERSION}" temp_symfony
-    
-    # Mover arquivos para o diretório app
-    mv temp_symfony/* temp_symfony/.* app/ 2>/dev/null || true
-    rm -rf temp_symfony
+    # Criar projeto Symfony diretamente no diretório app
+    docker run --rm -v $(pwd)/app:/app -w /app composer create-project symfony/skeleton:"${SYMFONY_VERSION}" .
     
     # Instalar pacotes adicionais baseado no tipo
     if [ "$PROJECT_TYPE" = "webapp" ]; then
@@ -145,6 +157,13 @@ if [ ! -f "app/composer.json" ]; then
             api \
             nelmio/cors-bundle \
             lexik/jwt-authentication-bundle
+    fi
+    
+    # Corrigir configuração do Doctrine (remover use_savepoints se existir)
+    print_info "Corrigindo configuração do Doctrine..."
+    if [ -f "app/config/packages/doctrine.yaml" ]; then
+        sed -i '/use_savepoints:/d' app/config/packages/doctrine.yaml 2>/dev/null || true
+        print_success "Configuração do Doctrine corrigida!"
     fi
     
     print_success "Symfony instalado com sucesso!"

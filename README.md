@@ -20,7 +20,7 @@ Template completo e profissional para desenvolvimento de projetos Symfony com Do
 ## ✨ Características
 
 - ✅ **Docker Compose** completo com todos os serviços necessários
-- ✅ **PHP 8.2** com todas as extensões Symfony
+- ✅ **PHP 8.3** com todas as extensões Symfony
 - ✅ **Nginx** otimizado para Symfony
 - ✅ **MySQL 8.0** para banco de dados
 - ✅ **Redis** para cache e sessões
@@ -45,6 +45,61 @@ Antes de começar, certifique-se de ter instalado:
 docker --version
 docker-compose --version
 ```
+
+### 📌 Instalação no WSL (Windows Subsystem for Linux)
+
+Se você está usando WSL, siga estas etapas adicionais:
+
+1. **Certifique-se de que o Docker Desktop está rodando** no Windows com integração WSL2 ativada
+   - Abra o Docker Desktop
+   - Vá em Settings → Resources → WSL Integration
+   - Ative a integração para sua distribuição WSL
+
+2. **Corrija line endings antes de executar:**
+   ```bash
+   sed -i 's/\r$//' setup.sh .env
+   chmod +x setup.sh
+   ```
+
+3. **Execute o setup:**
+   ```bash
+   bash setup.sh
+   ```
+
+#### ⚠️ Problemas Comuns no WSL
+
+**Erro: "command not found" ou "$'\r': command not found"**
+- **Causa:** Arquivos com line endings CRLF (Windows) em vez de LF (Linux)
+- **Solução:**
+  ```bash
+  sed -i 's/\r$//' setup.sh
+  sed -i 's/\r$//' .env
+  chmod +x setup.sh
+  ```
+
+**Erro: "Docker não está rodando"**
+- **Causa:** Docker Desktop não está iniciado ou integração WSL não está ativada
+- **Solução:** 
+  1. Inicie o Docker Desktop no Windows
+  2. Verifique se a integração WSL está ativada nas configurações
+
+**Erro: "Permission denied" ao criar arquivos**
+- **Causa:** Problemas de permissão entre Windows e WSL
+- **Solução:** Execute os comandos dentro do WSL, não do Windows
+  ```bash
+  # Certifique-se de estar no WSL
+  cd /home/seu_usuario/seu_projeto
+  bash setup.sh
+  ```
+
+**Erro: "use_savepoints: Unrecognized option"**
+- **Causa:** Configuração incompatível do Doctrine
+- **Solução:** O script setup.sh agora corrige isso automaticamente. Se ainda ocorrer:
+  ```bash
+  sed -i '/use_savepoints:/d' app/config/packages/doctrine.yaml
+  docker-compose restart php
+  ```
+
 
 ## 🚀 Instalação Rápida
 
@@ -123,7 +178,7 @@ DB_PASSWORD=symfony_password    # Senha do banco
 #### Configurações do PHP
 
 ```env
-PHP_VERSION=8.2                 # Versão do PHP
+PHP_VERSION=8.3                 # Versão do PHP
 PHP_MEMORY_LIMIT=512M           # Limite de memória
 PHP_UPLOAD_MAX_FILESIZE=20M     # Tamanho máximo de upload
 ```
@@ -182,7 +237,7 @@ symfony-docker-template/
 
 ### PHP-FPM (Container: `{PROJECT_NAME}_php`)
 
-- PHP 8.2 com todas as extensões necessárias
+- PHP 8.3 com todas as extensões necessárias
 - Composer instalado
 - Symfony CLI instalado
 - Xdebug configurado
@@ -481,6 +536,11 @@ Para deploy em produção, considere:
 - Configurar monitoramento (Prometheus, Grafana)
 
 ## 🔧 Troubleshooting
+
+> 📖 **Para um guia completo de solução de problemas, consulte [TROUBLESHOOTING.md](TROUBLESHOOTING.md)**
+
+Aqui estão algumas soluções rápidas para problemas comuns:
+
 
 ### Container não inicia
 
